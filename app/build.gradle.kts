@@ -2,20 +2,35 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+val layorApiBaseUrl = providers.gradleProperty("LAYOR_API_BASE_URL")
+    .orElse("http://10.0.2.2:8000")
+    .get()
+    .trim()
+    .trimEnd('/')
+val escapedLayorApiBaseUrl = layorApiBaseUrl
+    .replace("\\", "\\\\")
+    .replace("\"", "\\\"")
+
 android {
-    namespace = "com.example.demucslite"
+    namespace = "com.layor.app"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.demucslite"
+        applicationId = "com.layor.app"
         minSdk = 29
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 
+        buildConfigField("String", "API_BASE_URL", "\"$escapedLayorApiBaseUrl\"")
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
 

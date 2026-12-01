@@ -1,0 +1,39 @@
+{
+  "verified_on": "2026-12-01",
+  "backend_tests": {
+    "passed": 8,
+    "failed": 0,
+    "suite": "unittest",
+    "scope": [
+      "API upload/status/download flow with a synthetic separator",
+      "durable job state adapter behavior",
+      "checkpoint compatibility and invalid checkpoint rejection",
+      "audio validation and PCM16 export"
+    ]
+  },
+  "android": {
+    "assembleDebug": "passed",
+    "testDebugUnitTest": "passed",
+    "lintDebug": "passed",
+    "applicationId": "com.layor.app",
+    "debug_endpoint_default": "http://10.0.2.2:8000",
+    "endpoint_override": "Gradle property LAYOR_API_BASE_URL"
+  },
+  "docker_compose": {
+    "config_validation": "passed",
+    "image_build": "not verified",
+    "container_run": "not verified",
+    "cloud_deployment": "not verified"
+  },
+  "model": {
+    "checkpoint_present_in_workspace": false,
+    "real_model_api_smoke_current": "not run",
+    "quality_benchmark_current": "not run",
+    "historical_checkpoint_metadata": "Bao_cao/data/checkpoint_verified.json"
+  },
+  "limitations": [
+    "A valid checkpoint must be supplied locally or through the configured Hugging Face model source before the API becomes ready.",
+    "Synthetic separator tests validate software contracts, not separation quality.",
+    "No full MUSDB18-HQ test-set result is included in this verification."
+  ]
+}

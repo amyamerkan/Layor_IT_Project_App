@@ -11,7 +11,7 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
-        android:theme="@style/Theme.DemucsLite"
+        android:theme="@style/Theme.Layor"
         android:icon="@drawable/ic_brand"
         android:roundIcon="@drawable/ic_brand">
 

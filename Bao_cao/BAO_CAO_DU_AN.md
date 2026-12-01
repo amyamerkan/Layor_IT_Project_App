@@ -1,4 +1,4 @@
-# Xây dựng ứng dụng Android tách nguồn âm nhạc bằng mô hình DemucsLite
+# Xây dựng ứng dụng Layor tách nguồn âm nhạc bằng mô hình DemucsLite V2
 
 ## Mục lục
 
@@ -13,13 +13,13 @@
 
 ## Tóm tắt
 
-Đề tài xây dựng hệ thống tách một bản nhạc stereo thành bốn nguồn gồm giọng hát, trống, bass và các thành phần còn lại. Hệ thống kết hợp ứng dụng Android với dịch vụ FastAPI và mô hình DemucsLite V2 xử lý trực tiếp waveform. Người dùng chọn tệp, gửi yêu cầu tách nhạc, theo dõi trạng thái, nghe từng nguồn và lưu các tệp WAV. Kiến trúc client–server chuyển phần suy luận học sâu sang máy chủ, trong khi điện thoại đảm nhiệm tương tác, tải kết quả và điều khiển phát nhạc.
+Đề tài xây dựng ứng dụng Android Layor để tách một bản nhạc stereo thành bốn nguồn gồm giọng hát, trống, bass và các thành phần còn lại. Hệ thống kết hợp ứng dụng Android với dịch vụ FastAPI và mô hình DemucsLite V2 xử lý trực tiếp waveform. Người dùng chọn tệp, gửi yêu cầu tách nhạc, theo dõi trạng thái, nghe từng nguồn và lưu các tệp WAV. Kiến trúc client–server chuyển phần suy luận học sâu sang máy chủ, trong khi điện thoại đảm nhiệm tương tác, tải kết quả và điều khiển phát nhạc.
 
-Mô hình triển khai có 10.309.704 tham số, gồm năm tầng encoder, bottleneck BiLSTM hai lớp và năm tầng decoder. Checkpoint export tại epoch 100 sử dụng trọng số EMA và ghi nhận validation SNR tốt nhất là 3,539065 dB. Kết quả này xác nhận một mốc lựa chọn mô hình trên validation, chưa đại diện cho chất lượng trên tập test. Bảng thực nghiệm giai đoạn trước ghi nhận kết quả riêng cho Vocals, Drums và Bass trên 50 bài test; các số liệu được trình bày theo đúng phạm vi và định nghĩa của phép đo.
+Metadata của checkpoint V2 đã xác minh trước đây ghi nhận 10.309.704 tham số, epoch 100, trọng số EMA và validation SNR tốt nhất 3,539065 dB. File `.pth` hiện không có trong workspace nên đây là hồ sơ lịch sử, không phải model đang được backend nạp. Chỉ số validation không đại diện cho chất lượng trên tập test. Bảng thực nghiệm giai đoạn trước ghi nhận kết quả riêng cho Vocals, Drums và Bass trên 50 bài test; các số liệu được trình bày theo đúng phạm vi và định nghĩa của phép đo.
 
-Báo cáo trình bày cơ sở lý thuyết, nghiên cứu liên quan, yêu cầu phần mềm, kiến trúc hệ thống, quy trình huấn luyện và suy luận, cùng kết quả kiểm chứng hiện có. Đóng góp chính là một nguyên mẫu hoàn chỉnh từ mô hình đến ứng dụng. Những nội dung cần tiếp tục đánh giá gồm benchmark thống nhất cho V2, độ đồng bộ phát nhiều nguồn, thời gian xử lý đầu cuối và triển khai lưu trữ đám mây.
+Báo cáo trình bày cơ sở lý thuyết, nghiên cứu liên quan, yêu cầu phần mềm, kiến trúc hệ thống, quy trình huấn luyện và suy luận, cùng kết quả kiểm chứng hiện có. Mã nguồn gồm ứng dụng, backend và trainer; để chạy inference thật cần bổ sung checkpoint tương thích. Những nội dung cần tiếp tục đánh giá gồm benchmark thống nhất cho V2, độ đồng bộ phát nhiều nguồn, thời gian xử lý đầu cuối và triển khai lưu trữ đám mây.
 
-Từ khóa: tách nguồn âm nhạc, DemucsLite, U-Net 1D, BiLSTM, Android, FastAPI, MUSDB18-HQ.
+Từ khóa: Layor, tách nguồn âm nhạc, DemucsLite V2, U-Net 1D, BiLSTM, Android, FastAPI, MUSDB18-HQ.
 
 <!-- BODY_START -->
 
@@ -35,7 +35,7 @@ Bài toán khó vì nhiều nguồn cùng hoạt động trong một khoảng th
 
 ## 1.2 Mục tiêu và câu hỏi nghiên cứu
 
-Mục tiêu tổng quát là xây dựng và đánh giá nguyên mẫu ứng dụng Android tách bốn nguồn âm nhạc bằng DemucsLite. Mục tiêu kỹ thuật gồm chuẩn bị dữ liệu có kiểm tra tính nhất quán, hiện thực mô hình encoder–decoder, tổ chức huấn luyện có lưu và phục hồi checkpoint, cung cấp API xử lý nền, và hoàn thiện các thao tác nghe, điều chỉnh âm lượng, lưu kết quả trên điện thoại.
+Mục tiêu tổng quát là xây dựng và đánh giá ứng dụng Android Layor dùng mô hình DemucsLite V2 để tách bốn nguồn âm nhạc. Mục tiêu kỹ thuật gồm chuẩn bị dữ liệu có kiểm tra tính nhất quán, hiện thực mô hình encoder–decoder, tổ chức huấn luyện có lưu và phục hồi checkpoint, cung cấp API xử lý nền, và hoàn thiện các thao tác nghe, điều chỉnh âm lượng, lưu kết quả trên điện thoại.
 
 Đề tài tập trung trả lời ba câu hỏi. Thứ nhất, một mô hình U-Net 1D kết hợp BiLSTM có thể được tích hợp thành luồng xử lý tệp hoàn chỉnh như thế nào? Thứ hai, chất lượng phân tách thay đổi ra sao giữa các nguồn, và phép đo nào đủ rõ ràng để diễn giải kết quả? Thứ ba, các giới hạn của nguyên mẫu nằm ở mô hình, tài nguyên máy chủ hay cách tổ chức ứng dụng?
 
@@ -65,12 +65,12 @@ Bảng 1.1 Tổng hợp các giai đoạn phát triển
 | Tuần 2 | Chuẩn hóa và tổ chức dữ liệu | Báo cáo ghi nhận 150 bài, 750 WAV đúng chuẩn |
 | Tuần 3 | Hiện thực mô hình và training loop | U-Net 1D, BiLSTM, bốn nguồn; split ban đầu 85/15 |
 | Tuần 4 | Đánh giá chất lượng và tốc độ | Bảng ba nguồn trên 50 bài test; tìm siêu tham số chưa hoàn tất |
-| Tuần 5 và 6 | Tích hợp FastAPI và phân tích hệ thống | API tác vụ, lưu trữ local; thiết kế mở rộng S3/GCS |
-| Bản hiện hành | DemucsLite V2 và Android | Checkpoint epoch 100; mixer, solo/mute, tải và lưu WAV |
+| Tuần 5 và 6 | Tích hợp FastAPI và phân tích hệ thống | API tác vụ, lưu trữ local; lưu trạng thái và tệp qua storage local/Azure |
+| Source Layor hiện tại | Android, FastAPI, trainer DemucsLite V2 | Package Android `com.layor.app`; mã nguồn đã kiểm chứng, checkpoint không có trong workspace |
 
 Nguồn: báo cáo tiến độ [1], mã nguồn Android [2], mã nguồn mô hình và dịch vụ [3], checkpoint [4].
 
-Đóng góp của đề tài là hiện thực mô hình bốn nguồn có quy trình xuất checkpoint, xây dựng dịch vụ tách nhạc theo tác vụ và hoàn thiện ứng dụng Android sử dụng kết quả đó. Về báo cáo thực nghiệm, đề tài làm rõ sự khác nhau giữa SNR waveform, SI-SDR và SDR theo BSS Eval, đồng thời giữ nguồn gốc số liệu để tránh gộp các lần chạy khác điều kiện.
+Đóng góp của đề tài là mã nguồn mô hình bốn nguồn và quy trình xuất checkpoint, dịch vụ tách nhạc theo tác vụ, cùng ứng dụng Android Layor để sử dụng các nguồn đầu ra. Trong workspace hiện tại cần bổ sung checkpoint hợp lệ trước khi backend sẵn sàng. Về báo cáo thực nghiệm, đề tài làm rõ sự khác nhau giữa SNR waveform, SI-SDR và SDR theo BSS Eval, đồng thời giữ nguồn gốc số liệu để tránh gộp các lần chạy khác điều kiện.
 
 ## 1.6 Bố cục báo cáo
 
@@ -92,7 +92,7 @@ Waveform mô tả trực tiếp biên độ theo thời gian. Với tần số l
 
 Biến đổi Fourier ngắn hạn, viết tắt STFT, chia tín hiệu thành các cửa sổ chồng lấn và biểu diễn phổ phức theo thời gian. Phổ biên độ thể hiện năng lượng tương đối tại từng vùng tần số; pha quyết định cách các thành phần dao động kết hợp thành tín hiệu. Cửa sổ dài tăng độ phân giải tần số nhưng giảm khả năng định vị nhanh các biến đổi ngắn. Cửa sổ ngắn có sự đánh đổi ngược lại.
 
-DemucsLite V2 dự đoán waveform trực tiếp. STFT chỉ tham gia hàm mất mát đa độ phân giải để giám sát cấu trúc phổ; đây không phải mô hình hai nhánh waveform–spectrogram. Loss hiện hành dùng FFT 512, 1024, 2048 và 4096 với hop bằng một phần tư kích thước FFT, giữ riêng thông tin hai kênh. Cấu hình này tương ứng các cửa sổ khoảng 11,6; 23,2; 46,4 và 92,9 ms ở 44,1 kHz [3].
+Nhánh nền tảng của DemucsLite V2 dự đoán waveform. Mã model hiện hành có thêm nhánh LowFreqSpecialistCNN tùy chọn: STFT lấy các bin tần số thấp, CNN 2D dự đoán complex ratio mask và phần dư phức, sau đó iSTFT đưa phần hiệu chỉnh về waveform. Trainer mới bật nhánh này mặc định; checkpoint waveform cũ không có cấu hình nhánh được nạp với low_freq_cnn=false. Đây là khác biệt giữa mã huấn luyện mới và checkpoint lịch sử, chưa có kết quả train/benchmark cho kiến trúc mới trong gói này [3]. Loss vẫn có thành phần STFT đa độ phân giải với FFT 512, 1024, 2048 và 4096, hop bằng một phần tư kích thước FFT [3].
 
 ## 2.3 U-Net 1D và cơ chế giữ ngữ cảnh
 
@@ -118,7 +118,7 @@ Loss waveform L1 trực tiếp phạt độ lệch giữa ước lượng và ta
 
 Trong Công thức 2.2, Lsrc là L1 theo nguồn đã cân bằng RMS; Lmix là sai số tổng các nguồn so với mixture; LSTFT kết hợp sai số độ lớn phổ và spectral convergence ở nhiều độ phân giải. LSI là giá trị âm của SI-SDR trên nguồn active, được chặn trong khoảng −30 đến 30 dB trước khi tổng hợp; Lsil phạt ước lượng khác không khi target im lặng. Các hệ số 0,1; 0,05; 0,01 là mặc định trong mã nguồn, chưa phải kết quả chứng minh tối ưu toàn cục.
 
-AdamW cập nhật trọng số từ gradient. Tích lũy gradient cho phép tổng hợp nhiều crop trước một bước optimizer khi batch vật lý nhỏ. EMA duy trì một bản trọng số trung bình; validation so sánh bản raw và EMA rồi chọn bản có SNR tốt hơn. Scheduler giảm learning rate khi metric validation không cải thiện. Việc tách loss dùng để học khỏi metric dùng chọn checkpoint giúp tránh kết luận chất lượng chỉ từ giá trị tổng loss [3].
+AdamW cập nhật trọng số từ gradient. Tích lũy gradient cho phép tổng hợp nhiều crop trước một bước optimizer khi batch vật lý nhỏ. EMA duy trì một bản trọng số trung bình; validation so sánh bản raw và EMA rồi chọn bản có SNR tốt hơn. Trainer hiện chọn raw/EMA và checkpoint theo macro_vocals_si_sdr mặc định (trung bình SI-SDR toàn nguồn và vocals); có thể chọn lại validation_snr cho run cũ. Scheduler theo cùng metric lựa chọn. Việc tách loss dùng để học khỏi metric dùng chọn checkpoint giúp tránh kết luận chất lượng chỉ từ giá trị tổng loss [3].
 
 ## 2.6 Chỉ số đánh giá và nguyên tắc so sánh
 
@@ -144,6 +144,8 @@ Spleeter sử dụng các U-Net để ước lượng mặt nạ phổ cho từn
 
 Hybrid Demucs kết hợp miền waveform và spectrogram để khai thác thông tin bổ sung giữa hai biểu diễn [13]. Hybrid Transformer Demucs tiếp tục đưa self-attention và cross-attention vào phần sâu của hai nhánh. Công trình HTDemucs báo cáo kết quả 9,20 dB SDR trong cấu hình có dữ liệu bổ sung, sparse attention và fine-tuning theo nguồn [14]. Vì dữ liệu và ngân sách huấn luyện khác nhau, không thể diễn giải chênh lệch với mô hình tự huấn luyện như tác động riêng của Transformer.
 
+Đề tài chọn nhánh waveform U-Net kết hợp BiLSTM làm nền tảng vì phù hợp với mục tiêu triển khai gọn trên server và có thể tích hợp với pipeline bốn nguồn. Checkpoint lịch sử có khoảng 10,31 triệu tham số; dự án không kế thừa trọng số HTDemucs. Mã trainer hiện đã bổ sung nhánh LowFreqSpecialistCNN cho vùng tần số thấp, nhưng chưa có checkpoint mới hoặc benchmark để kết luận nhánh này cải thiện chất lượng. Các mục tiêu giảm 50% FLOPs hoặc đạt SDR 6,3 dB trong đề xuất ban đầu chưa được xác minh [1, 3].
+
 Bảng 2.1 Đối chiếu các hướng kiến trúc
 
 | Hướng tiếp cận | Biểu diễn và cấu trúc | Liên hệ với đề tài |
@@ -152,9 +154,7 @@ Bảng 2.1 Đối chiếu các hướng kiến trúc
 | Demucs | Waveform, U-Net và BiLSTM | Cơ sở ý tưởng của mạng 1D [11] |
 | Hybrid Demucs | Phối hợp waveform và phổ | Hướng mở rộng hai miền [13] |
 | HTDemucs | Hai miền và Transformer | Baseline nghiên cứu có điều kiện train khác [14] |
-| DemucsLite V2 | Waveform, 5 mức, BiLSTM 2 lớp, residual DConv | Kiến trúc hiện hành của dự án [3, 4] |
-
-Đề tài chọn một nhánh waveform khoảng 10,31 triệu tham số, lấy cảm hứng từ Demucs. V2 không được tạo bằng cách cắt trọng số HTDemucs; các mốc giảm 50% FLOPs hoặc SDR 6,3 dB ở đề xuất ban đầu chưa được kiểm chứng [1, 3].
+| DemucsLite V2 | Waveform, 5 mức, BiLSTM 2 lớp, residual DConv; trainer hiện hỗ trợ nhánh tần số thấp | Kiến trúc của dự án; nhánh mới chưa có kết quả benchmark [3, 4] |
 
 # CHƯƠNG 3 KIẾN TRÚC HỆ THỐNG VÀ GIẢI PHÁP KỸ THUẬT
 
@@ -171,8 +171,8 @@ Bảng 3.1 Yêu cầu chức năng của phiên bản hiện hành
 | F03 | Theo dõi tác vụ | Poll trạng thái pending, processing, done hoặc failed |
 | F04 | Tải các nguồn | Tải lần lượt đủ bốn WAV về cache của app |
 | F05 | Nghe và điều chỉnh | Play/pause, tua, âm lượng, solo, mute và đặt lại |
-| F06 | Lưu kết quả | Lưu một hoặc bốn WAV vào Downloads/DemucsLite |
-| F07 | Cấu hình kết nối | Đổi URL backend và lưu trong cài đặt của app |
+| F06 | Lưu kết quả | Lưu một hoặc bốn WAV vào Downloads/Layor |
+| F07 | Cấu hình kết nối | Chọn URL backend khi build qua thuộc tính Gradle `LAYOR_API_BASE_URL` |
 | F08 | Thử giao diện offline | Tạo demo tổng hợp 16 giây, không yêu cầu server |
 | F09 | Xử lý lỗi và dừng chờ | Hiển thị lỗi; dừng thao tác phía client khi được yêu cầu |
 
@@ -184,7 +184,7 @@ Yêu cầu phi chức năng gồm giữ đúng độ dài và thứ tự nguồn
 
 Hình 3.1 đặt ranh giới hệ thống bao gồm cả ứng dụng và dịch vụ tách nhạc. Tách nhạc bao hàm kiểm tra tệp và xử lý mô hình. Nghe, điều chỉnh và lưu kết quả có tiền điều kiện là các stem đã sẵn sàng. Cấu hình server và chạy demo là các chức năng độc lập. Không bổ sung tác nhân quản trị hoặc đăng nhập vì phiên bản hiện hành chưa có giao diện tương ứng [2, 3].
 
-![Hình 3.1 Sơ đồ use case của hệ thống DemucsLite](figures/usecase.png)
+![Hình 3.1 Sơ đồ use case của Layor](figures/usecase.png)
 
 Use case UC01 “Tách nhạc từ tệp” có tiền điều kiện là người dùng đã chọn tệp có thể đọc và app có URL backend. Người dùng nhấn bắt đầu; app sao chép tệp vào cache, kiểm tra giới hạn, upload và nhận job_id. Backend tạo bản ghi pending, chạy pipeline, xuất bốn WAV và cập nhật done. App poll đến khi có kết quả, tải đủ stem rồi mở mixer. Hậu điều kiện thành công là bốn tệp tồn tại trong cache và có thể chuẩn bị phát.
 
@@ -198,9 +198,9 @@ Hệ thống gồm client Android, một tiến trình FastAPI và lớp lưu tr
 
 ![Hình 3.2 Kiến trúc triển khai của phiên bản hiện hành](figures/architecture.png)
 
-BackgroundTasks nằm trong cùng tiến trình phục vụ API. Một khóa suy luận bảo đảm chỉ một tác vụ đi qua phần xử lý nặng tại một thời điểm. JobStore là dictionary trong RAM có khóa bảo vệ, không phải hàng đợi bền vững. Vì vậy, cấu hình hiện hành phù hợp một Uvicorn worker; trạng thái tác vụ mất khi tiến trình khởi động lại. Việc file kết quả còn trên đĩa không tự phục hồi bản ghi trạng thái.
+BackgroundTasks nằm trong cùng tiến trình phục vụ API. Một khóa suy luận bảo đảm chỉ một tác vụ đi qua phần xử lý nặng tại một thời điểm. JobStore đọc/ghi trạng thái JSON qua storage local hoặc Azure, nên trạng thái đã ghi có thể tồn tại sau restart nếu storage còn dữ liệu. Tác vụ đang xử lý không được tự chạy tiếp sau khi tiến trình dừng; trạng thái có thể còn ở processing. Vì vậy, cấu hình hiện hành vẫn dùng một Uvicorn worker.
 
-Lưu trữ local là phương án đã có bằng chứng kiểm thử. Module storage cũng có nhánh S3 và GCS để upload và sinh URL có thời hạn, nhưng sự tồn tại của code không đồng nghĩa đã triển khai cloud thành công. Trong sơ đồ, đường nét đứt chỉ khả năng mở rộng này. Khi mở dịch vụ ra Internet, cần bổ sung TLS, kiểm soát truy cập, hạn mức xử lý và chính sách giữ tệp; phiên bản nguyên mẫu chưa cung cấp đầy đủ các cơ chế đó.
+Backend hỗ trợ storage local và Azure Blob Storage. Local được dùng cho phát triển và Docker Compose; cấu hình Modal chọn Azure để dùng storage chung giữa các container. Mã Azure chưa được kiểm thử kết nối trong phiên rà soát này. Khi mở dịch vụ ra Internet, cần bổ sung TLS, kiểm soát truy cập, hạn mức xử lý và chính sách giữ tệp; phiên bản nguyên mẫu chưa cung cấp đầy đủ các cơ chế đó.
 
 ## 3.4 Trình tự giao tiếp và vòng đời tác vụ
 
@@ -219,7 +219,7 @@ Bảng 3.2 Hợp đồng API chính
 
 ![Hình 3.4 Sơ đồ trạng thái tác vụ trên server](figures/job_state.png)
 
-Tác vụ đi từ pending sang processing khi nhận được khóa suy luận, sau đó sang done hoặc failed. File upload bị xóa trong khối finally ở cả hai nhánh kết thúc; nếu pipeline lỗi, thư mục kết quả đang tạo bị dọn. Chưa có trạng thái canceled hoặc phục hồi job sau restart trong JobStore. Trạng thái UPLOADING và CACHING thuộc client, không phải trạng thái của API [2, 3].
+Tác vụ đi từ pending sang processing khi nhận được khóa suy luận, sau đó sang done hoặc failed. File upload bị xóa trong khối finally ở cả hai nhánh kết thúc; nếu pipeline lỗi, thư mục kết quả đang tạo bị dọn. Chưa có trạng thái canceled hoặc cơ chế chạy lại tác vụ processing sau restart; bản ghi đã ghi vẫn được đọc từ storage. Trạng thái UPLOADING và CACHING thuộc client, không phải trạng thái của API [2, 3].
 
 Giao diện hiển thị phần trăm upload từ số byte đã ghi và tiến độ tải theo số track. Trong giai đoạn mô hình chạy, API chưa cung cấp phần trăm hoàn thành nên app dùng trạng thái chờ không xác định. Cách hiển thị này phản ánh đúng dữ liệu mà backend cung cấp.
 
@@ -229,19 +229,19 @@ MainActivity chịu trách nhiệm điều hướng màn hình và playback; Stu
 
 ![Hình 3.5 Sơ đồ lớp và phụ thuộc module chính](figures/classes.png)
 
-Ở backend, main.py định nghĩa API; pipeline.py điều phối giải mã, suy luận và xuất âm thanh; model_loader.py nạp model và cung cấp metadata; cloud_storage.py cung cấp URL; JobStore quản lý dictionary tác vụ. Sơ đồ ghi rõ “module” cho nhóm hàm Python và “bản ghi dict” cho Job để không nhầm chúng với các class ORM hoặc bảng cơ sở dữ liệu thực sự [3].
+Ở backend, main.py định nghĩa API; pipeline.py điều phối giải mã, suy luận và xuất âm thanh; model_loader.py nạp model và cung cấp metadata; cloud_storage.py cung cấp URL; JobStore đọc/ghi các bản ghi JSON qua adapter storage. Sơ đồ ghi rõ “module” cho nhóm hàm Python và “bản ghi dict” cho Job để không nhầm chúng với các class ORM hoặc bảng cơ sở dữ liệu thực sự [3].
 
 Sự phân chia này cho phép thay storage hoặc checkpoint ở một vị trí xác định. Tuy nhiên, nếu muốn chạy nhiều worker, chỉ thay biến cấu hình là chưa đủ: trạng thái và hàng đợi phải được chuyển sang dịch vụ dùng chung. Tương tự, muốn lưu lịch sử người dùng cần bổ sung mô hình dữ liệu và quyền truy cập riêng.
 
 ## 3.6 Kiến trúc DemucsLite V2
 
-Đầu vào được chuẩn hóa bằng một mean và scale chung cho cả mixture stereo. Mạng padding hai phía đến độ dài có thể được các tầng tích chập khôi phục chính xác. Năm encoder có số kênh 32, 64, 128, 256 và 512; mỗi tầng dùng kernel 8, stride 4. Residual DConv được bật ở ba mức sâu với hai nhánh dilation 1 và 2. Hai mức nông bỏ khối này để tránh tăng chi phí trên chuỗi dài [3, 4].
+Phần mô tả và Hình 3.6 dưới đây lấy theo cấu hình checkpoint V2 lịch sử đã xác minh: đầu vào được chuẩn hóa bằng một mean và scale chung cho mixture stereo; mạng padding hai phía; năm encoder có 32, 64, 128, 256 và 512 kênh, kernel 8, stride 4; residual DConv có hai nhánh dilation 1 và 2 ở ba mức sâu [3, 4].
 
 ![Hình 3.6 Kiến trúc encoder BiLSTM decoder của DemucsLite V2](figures/model.png)
 
 Bottleneck là BiLSTM hai lớp, hidden size 256 cho mỗi chiều, tiếp theo là Linear projection về 512 kênh. Năm decoder cộng skip tương ứng, áp dụng gate rồi ConvTranspose1d. Tầng cuối sinh tám kênh, reshape thành bốn nguồn stereo. Đầu ra được cắt về T và hoàn nguyên thang biên độ; phần mean của mixture được chia đều cho bốn nguồn.
 
-Bảng 3.3 Kích thước tensor với một crop 6 giây
+Bảng 3.3 Kích thước tensor theo checkpoint lịch sử, với crop 6 giây
 
 | Vị trí | Kênh hoặc nguồn | Độ dài mẫu hoặc bước |
 | --- | --- | --- |
@@ -255,13 +255,13 @@ Bảng 3.3 Kích thước tensor với một crop 6 giây
 | Decoder cuối trước cắt | 8 | 265.556 |
 | Output | 4 nguồn × 2 kênh | 264.600 |
 
-Nguồn: tính từ valid_length và cấu hình checkpoint, đối chiếu mã model.py [3, 4]. Bỏ qua chiều batch trong bảng.
+Nguồn: tính từ valid_length và cấu hình checkpoint lịch sử, đối chiếu mã model.py [3, 4]. Bỏ qua chiều batch trong bảng. Cấu hình huấn luyện mới mặc định khác: channels=64, max_channels=768, depth=5, dconv_depth=3 và bật LowFreqSpecialistCNN. Chưa có checkpoint hoặc benchmark cho cấu hình mới trong workspace này.
 
-Checkpoint hiện hành tắt phép chiếu mixture_consistency sau forward. Điều này không mâu thuẫn với thành phần consistency trong loss: loss tạo ràng buộc mềm khi học, còn phép chiếu đầu ra là phép sửa trực tiếp sau dự đoán. Không bật phép chiếu giúp quan sát mức sai khác tổng nguồn do chính mô hình tạo ra.
+Checkpoint lịch sử đã xác minh tắt phép chiếu mixture_consistency sau forward. Mã huấn luyện hiện tại hỗ trợ cấu hình hybrid có nhánh LowFreqSpecialistCNN; export lịch sử không chứa nhánh này. Vì file checkpoint hiện không nằm trong repo, không thể xác nhận mô hình nào đang được backend nạp cho đến khi cung cấp một checkpoint hợp lệ. Thành phần consistency trong loss tạo ràng buộc mềm khi học; phép chiếu đầu ra là thao tác sửa trực tiếp sau dự đoán.
 
 ## 3.7 Pipeline dữ liệu và huấn luyện
 
-Quy trình bắt đầu từ audit dữ liệu và manifest theo bài. Dataset đọc crop thay vì nạp toàn bộ tập vào RAM. Với train, random gain trong khoảng ±3 dB, đảo polarity, đổi kênh stereo và remix được áp dụng theo logic kiểm soát trong loader; mixture được tính lại từ các stem đã biến đổi. Remix chỉ lấy stem trong pool train, tránh dùng nhãn validation hoặc test. Validation dùng các crop cố định và mixture gốc [3].
+Quy trình bắt đầu từ audit dữ liệu và manifest theo bài. Dataset đọc crop thay vì nạp toàn bộ tập vào RAM. Với train, cấu hình CLI mặc định dùng remix probability 0,8, random gain ±4,5 dB, đảo polarity, đổi kênh stereo và vocal dropout 0,12; mixture được tính lại từ các stem sau augmentation. Validation không dùng các phép tăng cường này. Remix chỉ lấy stem trong pool train, tránh dùng nhãn validation hoặc test. Validation dùng các crop cố định và mixture gốc [3].
 
 ![Hình 3.7 Quy trình chuẩn bị dữ liệu huấn luyện và chọn checkpoint](figures/training.png)
 
@@ -275,15 +275,17 @@ Bảng 3.4 Cấu hình mặc định của pipeline huấn luyện V2
 | Crop validation | 8 mỗi bài | Vị trí xác định |
 | Batch và accumulation | 1 và 4 | Tích lũy gradient qua bốn batch |
 | Optimizer | AdamW, LR 3 × 10⁻⁴ | Weight decay 10⁻⁴ |
-| Scheduler | ReduceLROnPlateau | Theo SNR, factor 0,5; patience 5 |
+| Kiến trúc model mặc định | 64 kênh đầu, tối đa 768; depth 5; DConv depth 3; LowFreqSpecialistCNN bật | Khác cấu hình checkpoint lịch sử mô tả ở Hình 3.6 |
+| Metric chọn model | Macro SI-SDR kết hợp SI-SDR Vocals | Trọng số 0,5 cho mỗi metric; có thể chọn validation SNR |
+| Scheduler | ReduceLROnPlateau, mode max | Theo metric chọn model; factor 0,5; patience 5 |
 | Gradient clipping | Norm tối đa 5 | Kiểm soát bước cập nhật |
 | EMA | Decay tối đa 0,999 | So sánh raw và EMA trên validation |
-| Dừng sớm | Patience 15 | Khi SNR không cải thiện |
+| Dừng sớm | Patience 15 | Khi metric chọn model không cải thiện |
 | Ngân sách mặc định | 100 epoch | Có thể dừng sớm |
 
 Nguồn: train.py và data.py [3]. Đây là cấu hình mặc định của code. Checkpoint export không lưu toàn bộ training_config và history, nên không dùng bảng này để chứng nhận mọi tham số thực tế của run đã hoàn tất.
 
-Trong mỗi epoch, trainer tính loss, backward, tích lũy gradient và cập nhật optimizer. Khi AMP gặp gradient không hữu hạn, GradScaler có thể bỏ bước và giảm scale; code giữ nguyên bước EMA nếu optimizer bị bỏ qua. Trường hợp lỗi lặp liên tiếp hoặc FP32 có gradient không hữu hạn sẽ dừng để tránh lưu trọng số hỏng. Sau validation, raw và EMA được so bằng SNR; bản tốt nhất được xuất ngay thành best_model.pth.
+Trong mỗi epoch, trainer tính loss, backward, tích lũy gradient và cập nhật optimizer. Khi AMP gặp gradient không hữu hạn, GradScaler có thể bỏ bước và giảm scale; code giữ nguyên bước EMA nếu optimizer bị bỏ qua. Trường hợp lỗi lặp liên tiếp hoặc FP32 có gradient không hữu hạn sẽ dừng để tránh lưu trọng số hỏng. Sau validation, raw và EMA được so theo metric lựa chọn; bản tốt nhất được xuất ngay thành best_model.pth.
 
 last.pth phục vụ resume và chứa trạng thái optimizer, scheduler, scaler, EMA, RNG, history. best.pth chứa trạng thái tại lần validation tốt nhất. best_model.pth là export gọn để inference; nó không thay thế checkpoint đầy đủ cho mục đích tiếp tục train. Chính sách này giảm nguy cơ mất model tốt nhất nếu runtime bị ngắt ở epoch sau.
 
@@ -291,7 +293,7 @@ last.pth phục vụ resume và chứa trạng thái optimizer, scheduler, scale
 
 Backend ưu tiên SoundFile khi input đọc được, đã ở 44,1 kHz và có một hoặc hai kênh. Mono được nhân thành stereo. Những trường hợp còn lại được chuyển qua FFmpeg để giải mã, resample và đưa về hai kênh. Pipeline từ chối âm thanh rỗng hoặc sample không hữu hạn. Việc resample áp dụng cho tệp người dùng, không âm thầm sửa dữ liệu benchmark [3].
 
-Mô hình V2 chạy từng đoạn 6 giây với overlap mặc định 50%, tương ứng hop 3 giây. Hàm overlap_add thêm ngữ cảnh ở hai biên, nhân từng đầu ra với cửa sổ Hann có chặn dưới, cộng các phần giao nhau rồi chia cho tổng trọng số. Cách ghép này làm mềm biên đoạn, khác với nối trực tiếp các chunk. Tín hiệu sau cùng được cắt về đúng số mẫu input đã giải mã.
+Backend dùng kiến trúc đúng theo model_config bên trong checkpoint. Mô hình chạy từng đoạn 6 giây với overlap mặc định 50%, tương ứng hop 3 giây. Hàm overlap_add thêm ngữ cảnh ở hai biên, nhân từng đầu ra với cửa sổ Hann có chặn dưới, cộng các phần giao nhau rồi chia cho tổng trọng số. Cách ghép này làm mềm biên đoạn, khác với nối trực tiếp các chunk. Tín hiệu sau cùng được cắt về đúng số mẫu input đã giải mã.
 
 ![Công thức 3.1 Ghép các đoạn bằng overlap-add có trọng số](figures/eq_ola.png)
 
@@ -301,7 +303,7 @@ Nhánh đánh giá giữ WAV float để không mất biên độ. Nhánh phục
 
 ## 3.9 Thiết kế giao diện và playback Android
 
-Ứng dụng có bốn màn hình: Khám phá, Thêm bài hát, Phòng tách âm và Mix studio. Trình chọn tệp hệ thống cung cấp URI để app đọc nội dung. StudioSession điều phối công việc bằng executor, cập nhật trạng thái về main thread và lưu server URL trong SharedPreferences. Các ảnh ở Hình 3.8 là ảnh giao diện có sẵn trong dự án; mixer hiển thị dữ liệu demo tổng hợp, không minh họa chất lượng mô hình trên nhạc thật [2].
+Ứng dụng có bốn màn hình: Khám phá, Thêm bài hát, Phòng tách âm và Mix studio. Trình chọn tệp hệ thống cung cấp URI để app đọc nội dung. StudioSession điều phối công việc bằng executor và cập nhật trạng thái về main thread. URL backend mặc định cho Android Emulator là `http://10.0.2.2:8000`; có thể đặt URL khác lúc build qua thuộc tính Gradle `LAYOR_API_BASE_URL`. Các ảnh ở Hình 3.8 là ảnh giao diện có sẵn trong dự án; mixer hiển thị dữ liệu demo tổng hợp, không minh họa chất lượng mô hình trên nhạc thật [2].
 
 ![Hình 3.8 Giao diện chọn tệp và mixer của ứng dụng](figures/app_ui.png)
 
@@ -318,34 +320,34 @@ Bảng 3.5 Tổng hợp thông số kỹ thuật hiện hành
 | Android | Java 17, XML; minSdk 29; compileSdk/targetSdk 37 |
 | HTTP client | OkHttp 4.12.0; polling mỗi 1,8 giây |
 | API | FastAPI; upload multipart; một Uvicorn worker |
-| Mô hình | DemucsLite V2; 10.309.704 tham số |
-| Checkpoint | Epoch 100; EMA; 41.307.935 byte, khoảng 39,39 MiB |
+| Mô hình | Mã backend hỗ trợ checkpoint Lite waveform và cấu hình hybrid; checkpoint phải được cung cấp ngoài repo |
+| Checkpoint lịch sử | Epoch 100; EMA; 10.309.704 tham số; 41.307.935 byte, khoảng 39,39 MiB; hiện không có trong repo |
 | Audio model | Stereo 44.100 Hz; bốn nguồn cố định |
 | Inference V2 | Segment 6 giây; overlap 0,5 mặc định |
 | Input app | WAV, MP3, FLAC, M4A; tối đa 50 MiB |
 | Output app | WAV stereo PCM16; bốn file cùng độ dài |
-| Trạng thái job | Dictionary trong RAM; mất khi restart |
-| Storage | Local mặc định; có mã mở rộng S3/GCS |
+| Trạng thái job | JSON qua local/Azure storage; tác vụ đang chạy không tự phục hồi |
+| Storage | Local mặc định; Azure Blob Storage cho triển khai cloud |
 
-Nguồn: Gradle, StudioSession, cấu hình backend và checkpoint [2–4]. Phiên bản thư viện trong môi trường kiểm thử trước được tách riêng ở Chương 4 vì không phải mọi môi trường triển khai đều giống nhau.
+Nguồn: Gradle, StudioSession, cấu hình backend và metadata checkpoint lịch sử [2–4]. Backend trả trạng thái chưa sẵn sàng nếu không tìm thấy checkpoint hợp lệ. Phiên bản thư viện trong môi trường kiểm thử được tách riêng ở Chương 4 vì không phải mọi môi trường triển khai đều giống nhau.
 
-Một worker và khóa suy luận giúp hạn chế tranh chấp tài nguyên nhưng không cung cấp khả năng chịu tải lớn. BackgroundTasks không đảm bảo tiếp tục sau sự cố tiến trình. Chưa có TTL tự động cho toàn bộ file kết quả và bản ghi job, nên cần kế hoạch dọn dữ liệu khi chạy dài ngày. Những điểm này là giới hạn triển khai của nguyên mẫu và cũng là các hạng mục ưu tiên khi chuyển sang dịch vụ nhiều người dùng.
+Một worker và khóa suy luận giúp hạn chế tranh chấp tài nguyên nhưng không cung cấp khả năng chịu tải lớn. Bản ghi job được lưu thành JSON qua storage local hoặc Azure Blob Storage; với volume bền vững, dữ liệu đã ghi không chỉ nằm trong RAM. Tuy nhiên, BackgroundTasks không tự tiếp tục một inference đang chạy sau khi tiến trình dừng, và job đang xử lý có thể cần khôi phục thủ công. Chưa có TTL tự động cho toàn bộ file kết quả và bản ghi job. Đây là các giới hạn triển khai của nguyên mẫu và hạng mục cần xử lý khi chuyển sang dịch vụ nhiều người dùng.
 
 # CHƯƠNG 4 KẾT QUẢ THỰC NGHIỆM VÀ ĐÁNH GIÁ
 
 ## 4.1 Thiết kế thực nghiệm và nguồn bằng chứng
 
-Đánh giá hệ thống được chia thành chất lượng phân tách, tính đúng của pipeline và chức năng ứng dụng. Báo cáo sử dụng bảng test của giai đoạn tuần 4, thông tin checkpoint V2 đang triển khai, nhật ký kiểm chứng trong gói backend và các báo cáo unit test, lint của Android. Những nguồn này có thời điểm, cấu hình và phạm vi khác nhau; việc tổng hợp giữ nguyên sự khác biệt để tránh tạo một bảng xếp hạng không có cơ sở [1–5].
+Đánh giá hệ thống được chia thành chất lượng phân tách, tính đúng của pipeline và chức năng ứng dụng. Báo cáo sử dụng bảng test của giai đoạn tuần 4, metadata checkpoint V2 đã xác minh trước đây, kết quả kiểm thử mới của source và các báo cáo build/test/lint Android. Những nguồn này có thời điểm, cấu hình và phạm vi khác nhau; việc tổng hợp giữ nguyên sự khác biệt để tránh tạo một bảng xếp hạng không có cơ sở [1–5].
 
 Bảng 4.1 Phạm vi các nhóm kết quả
 
 | Nhóm | Dữ liệu hoặc môi trường | Có thể kết luận |
 | --- | --- | --- |
 | Thực nghiệm tuần 4 | Theo báo cáo: 50 bài MUSDB18-HQ test, Tesla T4 | Phân tích các giá trị tổng hợp đã được ghi |
-| Checkpoint V2 | File export epoch 100 và metadata | Kiến trúc, số tham số, trọng số EMA, best validation SNR |
-| Kiểm thử backend | Báo cáo lưu trong verification.json | Những ca API/decoder đã được kiểm tra trong phiên ghi nhận |
-| Kiểm thử Android | XML unit test và lint ngày 25/10/2026 | Kết quả kiểm tra tĩnh và unit test đã lưu |
-| Benchmark V2 chung | Chưa có báo cáo full-test kèm checkpoint hiện hành | Chưa kết luận V2 vượt model cũ hoặc pretrained |
+| Checkpoint V2 lịch sử | Metadata export epoch 100 đã lưu | Kiến trúc, số tham số, trọng số EMA, best validation SNR; file hiện không có trong repo |
+| Kiểm thử backend | 8/8 unit test với separator giả lập | API, lưu job, checkpoint loader và WAV export; không đo chất lượng nhạc |
+| Kiểm thử Android | Gradle build, unit test và lint thành công | Xác nhận source Android/package hiện tại; lint không thay thế kiểm thử thiết bị |
+| Benchmark V2 chung | Chưa có báo cáo full-test và checkpoint trong workspace | Chưa kết luận V2 vượt model cũ hoặc pretrained |
 
 Các notebook huấn luyện hiện lưu code nhưng không có output hay history đầy đủ của run V2. File export cũng không chứa chuỗi metric theo epoch. Vì vậy, đồ thị hội tụ hoặc đường validation qua 100 epoch không được dựng từ một điểm best. Nội dung phân tích tập trung vào những số liệu có nguồn, đồng thời xác định phép đo cần bổ sung.
 
@@ -373,7 +375,7 @@ Phase MAE nhỏ nhất ở Vocals, trong khi leakage âm nhất ở Drums theo b
 
 ## 4.3 Checkpoint V2 và đối chiếu các phiên bản
 
-Bảng 4.3 Thông tin checkpoint V2 đang triển khai
+Bảng 4.3 Thông tin checkpoint V2 đã xác minh trong lần chạy trước
 
 | Thuộc tính | Giá trị |
 | --- | --- |
@@ -386,7 +388,7 @@ Bảng 4.3 Thông tin checkpoint V2 đang triển khai
 | Số nguồn và sample rate | 4 nguồn; 44.100 Hz |
 | Benchmark test của V2 | Chưa có kết quả full-test được lưu cùng gói |
 
-Nguồn: đọc metadata và số phần tử trọng số trực tiếp từ best_model.pth; SHA-256 khớp model_info.json [4]. Mã băm đầy đủ được lưu ở Phụ lục A.
+Nguồn: metadata và số phần tử trọng số của file best_model.pth đã xác minh trong lần chạy trước [4]. Mã băm đầy đủ được lưu ở Phụ lục A. File trọng số không có trong workspace/source bundle hiện tại; các số liệu này là hồ sơ lịch sử, không chứng minh backend hiện đang nạp model đó.
 
 Giá trị 3,539065 dB là metric validation được lưu khi chọn checkpoint. Nó không phải điểm test và cũng không phải BSS Eval SDR. Không lấy 3,539065 trừ 1,521 để tuyên bố mức cải thiện, vì hai số khác tập đánh giá, số nguồn, cách tổng hợp và có thể khác checkpoint, inference. Tương tự, chưa thể suy ra V2 cải thiện riêng Vocals khi export không có bảng metric từng nguồn.
 
@@ -427,16 +429,15 @@ Bảng 4.6 Các bằng chứng kiểm thử đã lưu
 
 | Nhóm kiểm tra | Kết quả ghi nhận | Giới hạn diễn giải |
 | --- | --- | --- |
-| Backend | 14 pass, 0 fail | Theo verification.json của gói |
-| Pipeline huấn luyện Lite | 36 pass trên CPU | Dữ liệu tổng hợp; không đo chất lượng nhạc thật |
-| Resolver dữ liệu | 8 kiểm tra offline pass | ZIP nhỏ và API giả lập |
-| Checkpoint qua API | WAV tổng hợp 1 giây, 4 đầu ra hợp lệ | Không phải benchmark tách nguồn |
-| Android unit test | 4 pass, gồm 3 test audio và 1 test mẫu | XML lưu ngày 25/10/2026 |
-| Android lint | 0 lỗi, 49 cảnh báo | Báo cáo lint hiện có của app |
+| Backend | 8 pass, 0 fail | Unit test dùng separator giả lập; không có checkpoint thật trong workspace |
+| Pipeline huấn luyện Lite | 36 pass, 0 fail, 2 skip trên CPU | Hai ca cần Demucs không chạy vì gói Demucs không được cài; dữ liệu tổng hợp không đo chất lượng nhạc thật |
+| Android | Assemble debug, unit test và lint thành công | Lint không thay thế kiểm thử instrumentation trên thiết bị |
+| Docker Compose | Cấu hình hợp lệ | Chưa xác nhận build image hoặc triển khai container |
+| Chất lượng tách nguồn | Chưa có benchmark V2 mới trên test set chung | Không kết luận mô hình mới hơn baseline |
 
-Nguồn: verification.json [5], báo cáo XML và mã test Android [2]. Kết quả lưu mô tả phiên chạy trước, không được ghi thành một lượt chạy mới trong ngày biên soạn báo cáo.
+Nguồn: hồ sơ kiểm chứng trong `backend/verification.json` và `training/verification.json` [5]. Các bài test phần mềm dùng dữ liệu tổng hợp; không đại diện cho chất lượng tách nhạc thật.
 
-Kiểm chứng API với checkpoint thật ghi nhận các WAV đầu ra có 44.100 frame, hai kênh, PCM16 và sample hữu hạn. Điều này kiểm tra đúng độ dài và khả năng phân phối kết quả. Môi trường ghi trong báo cáo gói dùng Python 3.13.7, PyTorch 2.14.0, FastAPI 0.141.1 trên CPU. Thông tin này mô tả môi trường kiểm thử đó, không thay thế cấu hình GPU của run huấn luyện hoặc benchmark tuần 4 [5].
+Một hồ sơ cũ ghi nhận API từng chạy với checkpoint thật và xuất đủ WAV PCM16 hữu hạn. Lượt kiểm thử hiện tại chỉ xác nhận API/pipeline bằng separator giả lập; checkpoint thật chưa có trong workspace để lặp lại smoke test. Kết quả cũ không thay thế cấu hình GPU của run huấn luyện hoặc benchmark tuần 4 [5].
 
 App có mã kiểm thử thiết bị cho luồng demo và HTTP fixture. Tuy nhiên, khi chưa có báo cáo thực thi instrumentation tương ứng trong hồ sơ hiện tại, chỉ kết luận rằng các kịch bản kiểm thử đã được viết. Tương tự, Compose đã được kiểm tra cấu hình nhưng báo cáo gói chưa xác nhận build image, chạy container hay cloud deployment [2, 5].
 
@@ -446,7 +447,7 @@ Về chức năng, nguyên mẫu đã có luồng sử dụng rõ ràng từ ch�
 
 Về trải nghiệm nghe, bốn MediaPlayer được điều khiển cùng thao tác nhưng chưa có phép đo drift hoặc sai lệch pha. Waveform trên UI hỗ trợ điều hướng, không phải spectrogram dùng đánh giá chất lượng. Demo tổng hợp có ích để kiểm tra giao diện, song không đại diện cho khả năng phân tách các bản nhạc thực tế.
 
-Về vận hành, job trong RAM có thể mất sau restart; kết quả local chưa có chính sách TTL tổng quát; thời gian chờ phụ thuộc hàng đợi suy luận và tài nguyên server. Tính năng cloud storage và Docker còn thiếu kiểm thử triển khai thực. Đây là các điểm cần hoàn thiện trước khi mở dịch vụ cho nhiều người dùng.
+Về vận hành, bản ghi job được lưu vào storage cấu hình, nhưng inference đang chạy không tự tiếp tục sau khi backend dừng; kết quả local chưa có chính sách TTL tổng quát; thời gian chờ phụ thuộc tài nguyên server. Azure storage và Docker Compose chưa được kiểm chứng qua triển khai cloud/container thực. Đây là các điểm cần hoàn thiện trước khi mở dịch vụ cho nhiều người dùng.
 
 ## 4.7 Kế hoạch đánh giá bổ sung và hướng cải tiến
 
@@ -460,9 +461,9 @@ Về sản phẩm, ưu tiên bộ trộn PCM dùng chung clock, xuất bản mix
 
 # KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
 
-Đề tài đã hình thành một nguyên mẫu tách nguồn âm nhạc gồm mô hình DemucsLite V2, dịch vụ FastAPI và ứng dụng Android. Hệ thống nhận tệp, tạo tác vụ nền, suy luận theo đoạn chồng lấn, trả bốn WAV và hỗ trợ nghe, điều chỉnh từng nguồn, lưu kết quả. Mã nguồn hiện hành thể hiện đầy đủ đường đi của dữ liệu từ thao tác người dùng đến checkpoint và file âm thanh đầu ra.
+Đề tài đã hình thành mã nguồn cho ứng dụng Android Layor, dịch vụ FastAPI và pipeline huấn luyện/đánh giá DemucsLite V2. Khi có checkpoint tương thích, backend nhận tệp, tạo tác vụ nền, suy luận theo đoạn chồng lấn và trả bốn WAV để app nghe, điều chỉnh từng nguồn và lưu kết quả. Trong workspace hiện tại thiếu file checkpoint, vì vậy trạng thái sẵn sàng của inference chưa được xác nhận.
 
-Về thực nghiệm, báo cáo đã tổng hợp bảng ba nguồn của giai đoạn tuần 4, xác minh checkpoint V2 có 10.309.704 tham số và best validation SNR 3,539065 dB, đồng thời phân biệt chất lượng mô hình với kết quả kiểm thử phần mềm. Điểm validation của V2 chưa cho phép tuyên bố vượt phiên bản cũ hoặc baseline nghiên cứu. Việc giữ đúng định nghĩa metric và nguồn gốc dữ liệu là điều kiện để các kết luận tiếp theo có giá trị.
+Về thực nghiệm, báo cáo đã tổng hợp bảng ba nguồn của giai đoạn tuần 4 và lưu metadata của checkpoint V2 từng xác minh với 10.309.704 tham số, best validation SNR 3,539065 dB. Đây là bằng chứng lịch sử; checkpoint không có trong workspace hiện tại và chưa có benchmark test mới trên cùng dữ liệu. Kết quả validation không cho phép tuyên bố vượt phiên bản cũ hoặc baseline nghiên cứu.
 
 Hướng phát triển gần là chạy benchmark thống nhất trên 50 bài test cho các checkpoint cần so sánh, thu thập lịch sử huấn luyện đầy đủ và đo hiệu năng đầu cuối. Song song, ứng dụng cần cải thiện đồng bộ playback, xuất bản mix, phục hồi trạng thái và vận hành lưu trữ. Kết quả của đề tài cung cấp nền tảng cho các bước đó, với phạm vi hiện tại là nguyên mẫu nghiên cứu có thể tiếp tục kiểm chứng và mở rộng.
 
@@ -470,13 +471,13 @@ Hướng phát triển gần là chạy benchmark thống nhất trên 50 bài t
 
 [1] Tác giả dự án. TIẾN ĐỘ TUẦN, tài liệu tổng hợp tuần 1–6, 27 trang, bản PDF do tác giả cung cấp. Bảng thực nghiệm tuần 4 ở trang 14; công thức metric ở trang 11.
 
-[2] Mã nguồn Android DemucsLite. MainActivity.java, StudioSession.java, audio/, ui/, các layout XML, app/build.gradle.kts, README-UI.vi.md; báo cáo unit test và lint lưu ngày 25/10/2026. Mã nguồn đối chiếu tại Git commit 58e0e5d.
+[2] Mã nguồn ứng dụng Android Layor tại workspace ngày 01/12/2026. Gồm MainActivity.java, StudioSession.java, audio/, ui/, layout XML, app/build.gradle.kts và README-UI.vi.md. Build debug, unit test và lint của source hiện tại đã chạy thành công; chưa ghi nhận kiểm thử instrumentation trên thiết bị cho lượt này.
 
-[3] Mã nguồn DemucsLite V2 và backend. DemucsLite_deploy/backend/audio_sep/{model,data,losses,metrics,train,inference,evaluate}.py và app/{main,config,pipeline,job_store,model_loader,cloud_storage}.py. Bản trong kho dự án, đối chiếu ngày 01/11/2026.
+[3] Mã nguồn model và backend Layor. training/audio_sep/ chứa data, loss, metric, trainer, evaluation; backend/audio_sep/ chứa model/inference cho API; backend/app/ chứa API, storage, job store và model loader.
 
-[4] Checkpoint best_model.pth và model_info.json. DemucsLite_deploy/backend/checkpoints; epoch 100, EMA, format version 2. Metadata, số tham số và SHA-256 được đối chiếu trực tiếp ngày 01/11/2026.
+[4] Metadata checkpoint V2 lịch sử: epoch 100, EMA, format version 2. SHA-256 được ghi nhận ngày 01/11/2026; file trọng số không nằm trong source bundle hiện tại.
 
-[5] Hồ sơ kiểm chứng gói triển khai. DemucsLite_deploy/verification.json và README.vi.md. Phân biệt kết quả backend, CPU Lite, API smoke test, Android bản cũ và trạng thái Docker/cloud.
+[5] Hồ sơ kiểm chứng hiện hành: backend/verification.json và training/verification.json; ghi unit test tổng hợp, build Android, các giới hạn về checkpoint và benchmark.
 
 [6] O. Ronneberger, P. Fischer và T. Brox. U-Net: Convolutional Networks for Biomedical Image Segmentation. 2015. https://arxiv.org/abs/1505.04597
 
@@ -496,17 +497,17 @@ Hướng phát triển gần là chạy benchmark thống nhất trên 50 bài t
 
 [14] S. Rouard, F. Massa và A. Défossez. Hybrid Transformers for Music Source Separation. 2022. https://arxiv.org/abs/2211.08553
 
-[15] Hồ sơ phân tích mô hình cũ. DemucsLite_deploy/training/DIAGNOSIS.vi.md và audio_sep/legacy_model.py. Các nhận định về trạng thái chưa train trong hồ sơ cũ đã được thay bằng metadata checkpoint V2 hiện hành khi mô tả hệ thống hiện tại.
+[15] Hồ sơ phân tích mô hình cũ: training/DIAGNOSIS.vi.md và training/audio_sep/legacy_model.py; chỉ dùng làm lịch sử, không thay cho benchmark hiện tại.
 
 Các nguồn trực tuyến được tra cứu ngày 01/11/2026. Số trong ngoặc vuông là thứ tự tài liệu; tài liệu nội bộ được định danh theo tên và đường dẫn tương đối trong dự án.
 
 # PHỤ LỤC A TRUY VẾT SỐ LIỆU VÀ CHECKPOINT
 
-Checkpoint được đối chiếu có SHA-256:
+Metadata của checkpoint đã đối chiếu trong lần chạy trước ghi SHA-256:
 
 `c8afd78e8f49dfcde538f008345c9bdd64c305d88da9386b50138ebe3b36c5d3`
 
-Kích thước là 41.307.935 byte. Metadata gồm epoch 100, selected_weights = ema, best_snr_db = 3.539064884185791 và model_kind = lite. Bản export giữ cấu hình mô hình và trọng số phục vụ inference; không chứa history của 100 epoch hoặc training_config đầy đủ.
+Kích thước lịch sử là 41.307.935 byte. Metadata gồm epoch 100, selected_weights = ema, best_snr_db = 3.539064884185791 và model_kind = lite. File trọng số không có trong workspace hiện tại; metadata không chứa history của 100 epoch hoặc training_config đầy đủ.
 
 Bảng A.1 Các số liệu suy ra bằng phép tính trực tiếp
 
@@ -523,7 +524,7 @@ Các tệp CSV đi kèm giữ riêng số tuần 4 và số nghiên cứu công 
 
 # PHỤ LỤC B HƯỚNG DẪN SỬ DỤNG VÀ TÁI LẬP
 
-Để sử dụng app trong môi trường local, khởi động backend đã cài phụ thuộc và checkpoint, xác nhận GET /health báo sẵn sàng, sau đó cấu hình URL trong Android. Emulator dùng địa chỉ 10.0.2.2:8000 để truy cập host. Điện thoại thật cần địa chỉ LAN có thể kết nối và server phải bind giao diện phù hợp. Người dùng chọn tệp, gửi yêu cầu, chờ bốn stem, nghe hoặc lưu WAV.
+Để sử dụng app trong môi trường local, cài backend cùng checkpoint hợp lệ, chạy server và xác nhận GET /health báo `ready: true`. URL mặc định của Android Emulator là `http://10.0.2.2:8000`. Khi build cho điện thoại thật, đặt URL LAN qua `-PLAYOR_API_BASE_URL=http://<IP-may-chu>:8000`. Người dùng chọn tệp, gửi yêu cầu, chờ bốn stem, nghe hoặc lưu WAV.
 
 Để tái lập đánh giá V2, chạy audit tạo manifest, cố định tập test và dùng audio_sep.evaluate với checkpoint đã xác định. Lệnh gợi ý dưới đây chạy từ thư mục backend hoặc training có module audio_sep; thay đường dẫn dữ liệu và checkpoint bằng đường dẫn thực tế.
 

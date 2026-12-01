@@ -1,0 +1,21 @@
+{
+  "verified_on": "2026-12-01",
+  "suite": "Lite CPU unittest",
+  "total": 38,
+  "passed": 36,
+  "failed": 0,
+  "skipped": 2,
+  "skip_reason": "Optional Demucs dependency is not installed",
+  "real_dataset_downloaded": false,
+  "real_gpu_training_run": false,
+  "real_quality_benchmark": false,
+  "notebooks": {
+    "main_improved_colab.ipynb": 40,
+    "main_v2_training_colab.ipynb": 40
+  },
+  "limitations": [
+    "Unit tests use synthetic fixtures and do not establish model quality.",
+    "No MUSDB18-HQ dataset is included in the repository.",
+    "Historical epoch-100 checkpoint metadata is retained in Bao_cao/data/checkpoint_verified.json; its weight file is not present in the current workspace."
+  ]
+}

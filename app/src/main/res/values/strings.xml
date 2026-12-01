@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Demucs Lite</string>
+    <string name="app_name">Layor</string>
     <string name="tagline">Bản nhạc của bạn.\nChất riêng của bạn.</string>
     <string name="home_description">Tách giọng hát, khám phá từng nhạc cụ.\nTự tạo bản phối theo cách của bạn.</string>
     <string name="upload_title">Thả nhạc vào.\nBật chất riêng.</string>
@@ -50,7 +50,7 @@
     <string name="ui_02_tach_am">02  TÁCH ÂM</string>
     <string name="ui_03_phoi_lai">03  PHỐI LẠI</string>
     <string name="ui_a11y_btnback">Quay lại</string>
-    <string name="ui_toolbartitle">demucs lite</string>
+    <string name="ui_toolbartitle">Layor</string>
     <string name="ui_navhome">Khám phá</string>
     <string name="ui_navstudio">Studio</string>
     <string name="ui_02_separate">02 / SEPARATE</string>

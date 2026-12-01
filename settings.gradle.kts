@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "DemucsLite"
+rootProject.name = "Layor"
 include(":app")

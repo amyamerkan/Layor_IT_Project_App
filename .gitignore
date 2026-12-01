@@ -1,49 +1,40 @@
-# Local configuration and generated files
+# Local settings, credentials and generated Python files
 .DS_Store
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.venv/
-venv/
 .env
 .env.*
 !.env.example
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
 storage/
+**/.cache/
 *.jks
 *.keystore
 
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
-
-# IDE state and generated Android artifacts
+# Gradle and Android Studio generated files
+.gradle/
 .idea/
+*.iml
+local.properties
+build/
 **/build/
+captures/
+.externalNativeBuild/
+.cxx/
 *.apk
 *.aab
 *.apks
-# Local reports; UI screenshots are maintained with the app documentation.
-/reports/*
-!/reports/ui-preview/
-/DemucsLite_deploy.zip
 
-.env
+# Model weights are supplied outside the source bundle.
 *.pth
-**/checkpoints/
-**/__pycache__/
-*.pyc
-app/build/
-.gradle/
-.idea/
+**/checkpoints/*
+!backend/checkpoints/README.md
+
+# Local generated reports; retain the checked-in UI preview.
+reports/*
+!reports/ui-preview/
+
+# Deliverable archive generated on request.
+Layor_source_bundle.zip

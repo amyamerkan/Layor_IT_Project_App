@@ -21,7 +21,7 @@ ROOT=Path(__file__).resolve().parents[1]
 PROJECT=ROOT.parent
 ap=argparse.ArgumentParser()
 ap.add_argument('--page-map', type=Path)
-ap.add_argument('--output', type=Path, default=ROOT/'Bao_cao_du_an_DemucsLite.docx')
+ap.add_argument('--output', type=Path, default=ROOT/'Bao_cao_Layor.docx')
 args=ap.parse_args()
 PAGES=json.loads(args.page_map.read_text()) if args.page_map else {}
 text=(ROOT/'BAO_CAO_DU_AN.md').read_text()
@@ -36,10 +36,10 @@ bookmark_map={t:f'h_{i}' for i,(_,t) in enumerate(headings)}
 bookmark_map.update({t:f'f_{i}' for i,t in enumerate(figures)})
 bookmark_map.update({t:f't_{i}' for i,t in enumerate(tables)})
 doc=Document()
-doc.core_properties.title='Xây dựng ứng dụng Android tách nguồn âm nhạc bằng mô hình DemucsLite'
+doc.core_properties.title='Xây dựng ứng dụng Layor tách nguồn âm nhạc bằng mô hình DemucsLite V2'
 doc.core_properties.subject='Báo cáo dự án công nghệ thông tin'
 doc.core_properties.author=''
-doc.core_properties.keywords='DemucsLite, Android, FastAPI, MUSDB18-HQ'
+doc.core_properties.keywords='Layor, DemucsLite V2, Android, FastAPI, MUSDB18-HQ'
 doc.core_properties.comments=''
 
 def font(st,size=13,bold=False,italic=False):
@@ -195,12 +195,12 @@ for t in ['TRƯỜNG ...........................................................
     p.paragraph_format.space_after=Pt(5)
     for r in p.runs:r.bold=True;r.font.size=Pt(14)
 p=doc.add_paragraph('BÁO CÁO DỰ ÁN',style='Title');p.paragraph_format.space_before=Pt(62);p.paragraph_format.space_after=Pt(28)
-p=doc.add_paragraph('XÂY DỰNG ỨNG DỤNG ANDROID\nTÁCH NGUỒN ÂM NHẠC\nBẰNG MÔ HÌNH DEMUCSLITE',style='Title')
+p=doc.add_paragraph('XÂY DỰNG ỨNG DỤNG LAYOR\nTÁCH NGUỒN ÂM NHẠC\nBẰNG MÔ HÌNH DEMUCSLITE V2',style='Title')
 p.paragraph_format.line_spacing=1.35;p.paragraph_format.space_before=Pt(18);p.paragraph_format.space_after=Pt(48)
 for label in ['Sinh viên thực hiện','Mã số sinh viên','Lớp','Giảng viên hướng dẫn']:
     p=doc.add_paragraph(label+': ................................................................')
     p.paragraph_format.first_line_indent=Cm(0);p.paragraph_format.left_indent=Cm(1.15);p.paragraph_format.space_after=Pt(10)
-p=doc.add_paragraph('Tháng 11 năm 2026');p.alignment=WD_ALIGN_PARAGRAPH.CENTER;p.paragraph_format.first_line_indent=Cm(0);p.paragraph_format.space_before=Pt(45)
+p=doc.add_paragraph('Tháng 12 năm 2026');p.alignment=WD_ALIGN_PARAGRAPH.CENTER;p.paragraph_format.first_line_indent=Cm(0);p.paragraph_format.space_before=Pt(45)
 
 sec=doc.add_section(WD_SECTION_START.NEW_PAGE);section_page_numbers(sec,'lowerRoman',1)
 plain_title('TÓM TẮT')

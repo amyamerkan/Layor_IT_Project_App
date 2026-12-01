@@ -1,7 +1,7 @@
-<resources><style name="Base.Theme.DemucsLite" parent="Theme.AppCompat.NoActionBar">
+<resources><style name="Base.Theme.Layor" parent="Theme.AppCompat.NoActionBar">
     <item name="colorPrimary">@color/purple</item><item name="colorAccent">@color/purple</item>
     <item name="android:fontFamily">sans-serif</item><item name="android:windowLightStatusBar">false</item>
     <item name="android:windowLightNavigationBar">false</item><item name="android:windowBackground">@color/ink</item>
     <item name="android:statusBarColor">@color/ink</item><item name="android:navigationBarColor">@color/ink</item>
     <item name="android:windowActionModeOverlay">true</item><item name="android:colorEdgeEffect">@color/purple</item>
-</style><style name="Theme.DemucsLite" parent="Base.Theme.DemucsLite" /></resources>
+</style><style name="Theme.Layor" parent="Base.Theme.Layor" /></resources>

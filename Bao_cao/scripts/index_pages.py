@@ -4,7 +4,14 @@ from pathlib import Path
 from pypdf import PdfReader
 ROOT=Path(__file__).resolve().parents[1]
 ap=argparse.ArgumentParser();ap.add_argument('pdf',type=Path);ap.add_argument('--output',type=Path,required=True);a=ap.parse_args()
-manifest=json.loads((ROOT/'data/index_manifest.json').read_text())
+source=(ROOT/'BAO_CAO_DU_AN.md').read_text().split('<!-- BODY_START -->',1)[1]
+headings=[];figures=[];tables=[]
+for line in source.splitlines():
+    if line.startswith('# '):headings.append((1,line[2:]))
+    elif line.startswith('## '):headings.append((2,line[3:]))
+    elif line.startswith('![Hình '):figures.append(re.match(r'!\[(.+?)\]',line).group(1))
+    elif re.match(r'^Bảng [\dA-Z]+\.\d+ ',line):tables.append(line)
+manifest={'headings':headings,'figures':figures,'tables':tables}
 norm=lambda s:re.sub(r'\s+','',s).replace('–','-').replace('−','-')
 pages=[p.extract_text() or '' for p in PdfReader(a.pdf).pages]
 start=next(i for i,t in enumerate(pages) if '1.1Bốicảnhvàlýdochọnđềtài' in norm(t) and 'Mộtbảnnhạchoànchỉnh' in norm(t))

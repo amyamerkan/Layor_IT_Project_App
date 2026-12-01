@@ -1,5 +1,5 @@
 <resources>
-    <style name="Theme.DemucsLite" parent="Base.Theme.DemucsLite">
+    <style name="Theme.Layor" parent="Base.Theme.Layor">
         <item name="android:windowSplashScreenBackground">@color/ink</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_brand</item>
     </style>

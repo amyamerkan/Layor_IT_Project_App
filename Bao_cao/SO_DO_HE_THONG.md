@@ -1,4 +1,4 @@
-# Sơ đồ hệ thống DemucsLite
+# Sơ đồ hệ thống Layor
 
 Các sơ đồ phản ánh mã nguồn hiện hành ngày 01/11/2026. Hình PNG và SVG dùng trong báo cáo nằm trong `figures/`. Mã Mermaid dưới đây có thể sửa trong Markdown hỗ trợ Mermaid. Riêng use case, Mermaid dùng flowchart mô phỏng ranh giới và ca sử dụng; bản hình trong Word vẽ actor, ellipse và quan hệ include theo cách trình bày UML.
 
@@ -7,7 +7,7 @@ Các sơ đồ phản ánh mã nguồn hiện hành ngày 01/11/2026. Hình PNG 
 ```mermaid
 flowchart LR
   U[Người dùng]
-  subgraph SYS[Hệ thống DemucsLite]
+  subgraph SYS[Hệ thống Layor]
     SEP([Tách nhạc từ tệp])
     CHECK([Kiểm tra tệp])
     AI([Phân tách bằng mô hình])
@@ -43,7 +43,7 @@ flowchart TB
   end
   subgraph SERVER[Một tiến trình FastAPI và một Uvicorn worker]
     API[API separate status health]
-    JOB[JobStore dictionary trong RAM]
+    JOB[JobStore JSON qua storage]
     BG[BackgroundTasks và khóa suy luận]
     DEC[SoundFile hoặc FFmpeg]
     MODEL[DemucsLite V2 và overlap add]
@@ -55,11 +55,11 @@ flowchart TB
   HTTP -->|Upload và polling| API
   CKPT[Checkpoint epoch 100 EMA] --> MODEL
   EXP --> LOCAL[Storage local]
-  EXP -. Khả năng mở rộng .-> CLOUD[S3 hoặc GCS]
+  EXP -. Khả năng mở rộng .-> CLOUD[Azure Blob Storage]
   LOCAL -->|Tải WAV| HTTP
 ```
 
-BackgroundTasks không phải worker độc lập. Nhánh S3/GCS có code, chưa có bằng chứng triển khai thực. File local còn sau restart không có nghĩa JobStore được phục hồi.
+BackgroundTasks không phải worker độc lập. Nhánh Azure Blob có code, chưa có bằng chứng triển khai thực. Bản ghi được lưu qua storage; job đang xử lý không tự chạy tiếp sau restart.
 
 ## 3 Tuần tự tách nhạc
 
@@ -120,7 +120,7 @@ stateDiagram-v2
   failed --> [*]
   note right of processing
     Chưa có canceled
-    JobStore không bền vững qua restart
+    Bản ghi JSON còn sau restart; tác vụ processing không tự chạy lại
   end note
 ```
 
@@ -165,7 +165,7 @@ classDiagram
     export_pcm_stems()
   }
   class JobStore {
-    dict _jobs
+    storage adapter
     create()
     update()
     get()
@@ -199,7 +199,7 @@ classDiagram
   JobStore o-- "0..*" Job
 ```
 
-Job là dictionary, không phải model ORM. MainAPI, Pipeline, ModelLoader và CloudStorage là module Python, không phải các class được khai báo trong source. Stem[] có thể chưa tồn tại trước khi sẵn sàng; khi thành công có bốn phần tử.
+Job là bản ghi JSON, không phải model ORM. MainAPI, Pipeline, ModelLoader và CloudStorage là module Python, không phải các class được khai báo trong source. Stem[] có thể chưa tồn tại trước khi sẵn sàng; khi thành công có bốn phần tử.
 
 ## 6 Kiến trúc mạng
 

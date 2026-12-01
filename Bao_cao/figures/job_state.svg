@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-11-01T11:38:33.468128</dc:date>
+    <dc:date>2026-12-01T13:49:13.659645</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -40,7 +40,7 @@ C 26.81269 88.030129 26.1504 89.629039 26.1504 91.296
 C 26.1504 92.962961 26.81269 94.561871 27.99141 95.74059 
 C 29.170129 96.91931 30.769039 97.5816 32.436 97.5816 
 z
-" clip-path="url(#p0371174273)" style="fill: #172432; stroke: #172432; stroke-linejoin: miter"/>
+" clip-path="url(#p721ce7a135)" style="fill: #172432; stroke: #172432; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 73.6416 117.1368 
@@ -53,7 +53,7 @@ Q 69.4512 65.4552 69.4512 69.6456
 L 69.4512 112.9464 
 Q 69.4512 117.1368 73.6416 117.1368 
 z
-" clip-path="url(#p0371174273)" style="fill: #edf2f6; stroke: #365a7a; stroke-width: 1.15; stroke-linejoin: miter"/>
+" clip-path="url(#p721ce7a135)" style="fill: #edf2f6; stroke: #365a7a; stroke-width: 1.15; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 230.7816 117.1368 
@@ -66,7 +66,7 @@ Q 226.5912 65.4552 226.5912 69.6456
 L 226.5912 112.9464 
 Q 226.5912 117.1368 230.7816 117.1368 
 z
-" clip-path="url(#p0371174273)" style="fill: #edf2f6; stroke: #365a7a; stroke-width: 1.15; stroke-linejoin: miter"/>
+" clip-path="url(#p721ce7a135)" style="fill: #edf2f6; stroke: #365a7a; stroke-width: 1.15; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 405.3816 117.1368 
@@ -79,7 +79,7 @@ Q 401.1912 65.4552 401.1912 69.6456
 L 401.1912 112.9464 
 Q 401.1912 117.1368 405.3816 117.1368 
 z
-" clip-path="url(#p0371174273)" style="fill: #edf2f6; stroke: #365a7a; stroke-width: 1.15; stroke-linejoin: miter"/>
+" clip-path="url(#p721ce7a135)" style="fill: #edf2f6; stroke: #365a7a; stroke-width: 1.15; stroke-linejoin: miter"/>
    </g>
    <g id="patch_6">
     <path d="M 405.3816 219.8016 
@@ -92,47 +92,47 @@ Q 401.1912 168.12 401.1912 172.3104
 L 401.1912 215.6112 
 Q 401.1912 219.8016 405.3816 219.8016 
 z
-" clip-path="url(#p0371174273)" style="fill: #f7eeee; stroke: #365a7a; stroke-width: 1.15; stroke-linejoin: miter"/>
+" clip-path="url(#p721ce7a135)" style="fill: #f7eeee; stroke: #365a7a; stroke-width: 1.15; stroke-linejoin: miter"/>
    </g>
    <g id="patch_7">
     <path d="M 41.418778 91.296 
 Q 55.132896 91.296 67.72898 91.296 
-" clip-path="url(#p0371174273)" style="fill: none; stroke: #6c7782; stroke-linecap: round"/>
+" clip-path="url(#p721ce7a135)" style="fill: none; stroke: #6c7782; stroke-linecap: round"/>
     <path d="M 63.32898 89.096 
 L 67.72898 91.296 
 L 63.32898 93.496 
 z
-" clip-path="url(#p0371174273)" style="fill: #6c7782; stroke: #6c7782; stroke-linecap: round"/>
+" clip-path="url(#p721ce7a135)" style="fill: #6c7782; stroke: #6c7782; stroke-linecap: round"/>
    </g>
    <g id="patch_8">
     <path d="M 188.081499 91.296 
 Q 207.033677 91.296 224.867821 91.296 
-" clip-path="url(#p0371174273)" style="fill: none; stroke: #6c7782; stroke-linecap: round"/>
+" clip-path="url(#p721ce7a135)" style="fill: none; stroke: #6c7782; stroke-linecap: round"/>
     <path d="M 220.467821 89.096 
 L 224.867821 91.296 
 L 220.467821 93.496 
 z
-" clip-path="url(#p0371174273)" style="fill: #6c7782; stroke: #6c7782; stroke-linecap: round"/>
+" clip-path="url(#p721ce7a135)" style="fill: #6c7782; stroke: #6c7782; stroke-linecap: round"/>
    </g>
    <g id="patch_9">
     <path d="M 355.702188 91.296 
 Q 378.144936 91.296 399.46965 91.296 
-" clip-path="url(#p0371174273)" style="fill: none; stroke: #6c7782; stroke-linecap: round"/>
+" clip-path="url(#p721ce7a135)" style="fill: none; stroke: #6c7782; stroke-linecap: round"/>
     <path d="M 395.06965 89.096 
 L 399.46965 91.296 
 L 395.06965 93.496 
 z
-" clip-path="url(#p0371174273)" style="fill: #6c7782; stroke: #6c7782; stroke-linecap: round"/>
+" clip-path="url(#p721ce7a135)" style="fill: #6c7782; stroke: #6c7782; stroke-linecap: round"/>
    </g>
    <g id="patch_10">
     <path d="M 354.733917 113.961348 
 Q 378.14471 152.756377 400.977855 190.594159 
-" clip-path="url(#p0371174273)" style="fill: none; stroke: #6c7782; stroke-linecap: round"/>
+" clip-path="url(#p721ce7a135)" style="fill: none; stroke: #6c7782; stroke-linecap: round"/>
     <path d="M 400.588142 185.690271 
 L 400.977855 190.594159 
 L 396.820916 187.963597 
 z
-" clip-path="url(#p0371174273)" style="fill: #6c7782; stroke: #6c7782; stroke-linecap: round"/>
+" clip-path="url(#p721ce7a135)" style="fill: #6c7782; stroke: #6c7782; stroke-linecap: round"/>
    </g>
    <g id="text_1">
     <text style="font-size: 13px; font-family: 'Times New Roman'; text-anchor: middle; fill: #172432" x="128.466" y="94.406859" transform="rotate(-0 128.466 94.406859)">pending</text>
@@ -181,12 +181,12 @@ z
    </g>
    <g id="text_8">
     <text style="font-size: 12px; font-family: 'Times New Roman'; fill: #6c7782" transform="translate(140.285063 228.40163)">Server chưa có trạng thái canceled.</text>
-    <text style="font-size: 12px; font-family: 'Times New Roman'; fill: #6c7782" transform="translate(108.016313 243.483427)">Restart tiến trình làm mất trạng thái trong RAM.</text>
+    <text style="font-size: 12px; font-family: 'Times New Roman'; fill: #6c7782" transform="translate(48.098813 243.483427)">Restart không làm mất JSON đã lưu; tác vụ đang xử lý không tự chạy lại.</text>
    </g>
   </g>
  </g>
  <defs>
-  <clipPath id="p0371174273">
+  <clipPath id="p721ce7a135">
    <rect x="7.992" y="3.996" width="516.816" height="258.408"/>
   </clipPath>
  </defs>

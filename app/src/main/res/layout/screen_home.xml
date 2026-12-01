@@ -7,7 +7,7 @@
         <Space android:layout_width="1dp" android:layout_height="12dp" />
         <TextView style="@style/Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/home_description" />
         <Space android:layout_width="1dp" android:layout_height="20dp" />
-        <com.example.demucslite.ui.VinylView android:layout_width="match_parent" android:layout_height="248dp" android:contentDescription="@string/ui_a11y_ia_nhac_tim_voi_bon_dai_am_thanh" />
+        <com.layor.app.ui.VinylView android:layout_width="match_parent" android:layout_height="248dp" android:contentDescription="@string/ui_a11y_ia_nhac_tim_voi_bon_dai_am_thanh" />
         <Space android:layout_width="1dp" android:layout_height="20dp" />
         <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnStart" style="@style/PrimaryButton" android:layout_width="match_parent" android:layout_height="56dp" android:text="@string/ui_btnstart" />
         <Space android:layout_width="1dp" android:layout_height="10dp" />

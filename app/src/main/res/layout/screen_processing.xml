@@ -8,7 +8,7 @@
         <TextView style="@style/Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/processing_description" android:id="@+id/processingDescription" />
         <Space android:layout_width="1dp" android:layout_height="8dp" />
         <FrameLayout android:layout_width="match_parent" android:layout_height="224dp">
-            <com.example.demucslite.ui.ProgressOrbitView android:id="@+id/progressOrbit" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" />
+            <com.layor.app.ui.ProgressOrbitView android:id="@+id/progressOrbit" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center">
                 <TextView android:id="@+id/progressValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ui_progressvalue" android:textSize="42sp" android:textColor="@color/paper" android:fontFamily="sans-serif-medium" android:letterSpacing="-0.05" />
                 <TextView android:id="@+id/progressLabel" style="@style/Eyebrow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/ui_progresslabel" />
