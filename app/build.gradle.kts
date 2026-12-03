@@ -3,7 +3,7 @@ plugins {
 }
 
 val layorApiBaseUrl = providers.gradleProperty("LAYOR_API_BASE_URL")
-    .orElse("http://10.0.2.2:8000")
+    .orElse("https://buiduongtantai--demucslite-separation-backend-fastapi-app.us-east.modal.run")
     .get()
     .trim()
     .trimEnd('/')
